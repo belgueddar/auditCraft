@@ -142,10 +142,13 @@ endlocal
 exit /b 0
 
 :sign_glob
-if not defined SIGNTOOL_SHA1 if not defined SIGNTOOL_PFX (
-    echo Authenticode signing skipped for %~1 (set SIGNTOOL_SHA1 or SIGNTOOL_PFX to enable).
-    exit /b 0
-)
+REM Avoid parenthesised blocks here: an unescaped ')' in echo text or in %~1 (e.g. "Program Files (x86)")
+REM would terminate the block early and raise ". was unexpected at this time."
+if defined SIGNTOOL_SHA1 goto :sign_enabled
+if defined SIGNTOOL_PFX goto :sign_enabled
+echo Authenticode signing skipped for %~1 (set SIGNTOOL_SHA1 or SIGNTOOL_PFX to enable).
+exit /b 0
+:sign_enabled
 if defined SIGNTOOL_SHA1 (
     for %%F in ("%~1") do (
         if exist "%%~fF" (
