@@ -85,10 +85,6 @@ Les documents académiques officiels du projet sont disponibles directement à l
 ├── Poster_A2_AuditCraft_S5_UCD_25Dec2026.png     # Poster académique A2 (PNG 200 DPI)
 ├── Poster_A2_AuditCraft_S5_UCD_25Dec2026.pdf     # Poster académique A2 (PDF vectoriel)
 ├── Rapport_Projet_S5_AuditCraft_UCD.pdf          # Rapport académique complet (22 pages)
-├── rapport/                                      # Générateurs HTML/SVG du poster et du rapport
-│   ├── generate_poster_a2.py
-│   ├── generate_rapport.py
-│   └── assets/
 └── opensecur/
     ├── README.md                                 # Guide rapide technique de la suite
     └── OpenSecurity/
