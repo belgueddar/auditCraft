@@ -2628,7 +2628,7 @@ public class AuditEvaluatorService {
         }
         try {
             Path p = Path.of(pathSpec);
-            if (!p.isAbsolute()) {
+            if (!p.isAbsolute() && !pathSpec.startsWith("/")) {
                 Path base = (currentFile != null && currentFile.getParent() != null)
                         ? currentFile.getParent()
                         : Path.of("/etc");
@@ -3313,23 +3313,27 @@ public class AuditEvaluatorService {
                         }
                         break;
                     }
-                    Path pat;
-                    try {
-                        pat = Path.of(pattern.replace("\"", ""));
-                    } catch (InvalidPathException e) {
+                    // Split the POSIX pattern textually: glob characters such as '*' are illegal in
+                    // java.nio Windows paths, so Path.of(pattern) must only be applied to the directory part.
+                    String rawPattern = pattern.replace("\"", "").replace('\\', '/');
+                    int slash = rawPattern.lastIndexOf('/');
+                    String dirPart = slash < 0 ? "" : (slash == 0 ? "/" : rawPattern.substring(0, slash));
+                    String globPart = rawPattern.substring(slash + 1);
+                    if (globPart.isEmpty()) {
                         continue;
                     }
-                    if (!pat.isAbsolute()) {
-                        pat = Path.of(baseDir).resolve(pat);
-                    }
-                    Path dir = pat.getParent();
-                    Path fileName = pat.getFileName();
-                    if (dir == null || fileName == null) {
+                    Path dir;
+                    try {
+                        dir = Path.of(dirPart.isEmpty() ? baseDir : dirPart);
+                        if (!rawPattern.startsWith("/") && !dirPart.isEmpty()) {
+                            dir = Path.of(baseDir).resolve(dirPart);
+                        }
+                    } catch (InvalidPathException e) {
                         continue;
                     }
                     PathMatcher matcher;
                     try {
-                        matcher = FileSystems.getDefault().getPathMatcher("glob:" + fileName);
+                        matcher = FileSystems.getDefault().getPathMatcher("glob:" + globPart);
                     } catch (IllegalArgumentException e) {
                         continue;
                     }

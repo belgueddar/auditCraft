@@ -73,10 +73,9 @@ public final class LinuxUserContext {
                 if (home.isBlank() || !home.startsWith("/")) {
                     return Optional.empty();
                 }
+                // Already verified home starts with '/'; do not use Path.isAbsolute() because a POSIX-rooted
+                // path without a drive letter is not "absolute" on Windows hosts analysing Linux fixtures.
                 Path homePath = Path.of(home).normalize();
-                if (!homePath.isAbsolute()) {
-                    return Optional.empty();
-                }
                 return Optional.of(new DesktopSession(target, uid, homePath));
             }
         }

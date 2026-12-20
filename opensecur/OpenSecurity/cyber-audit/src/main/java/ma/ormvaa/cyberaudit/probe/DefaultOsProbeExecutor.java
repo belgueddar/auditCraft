@@ -5,7 +5,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.Closeable;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -352,7 +351,7 @@ public class DefaultOsProbeExecutor implements OsProbeExecutor {
         LinkedHashSet<String> dirs = new LinkedHashSet<>(List.of(
                 "/usr/sbin", "/usr/bin", "/sbin", "/bin", "/usr/local/sbin", "/usr/local/bin"));
         if (existingPath != null && !existingPath.isBlank()) {
-            for (String raw : existingPath.split(File.pathSeparator)) {
+            for (String raw : existingPath.split(":")) {
                 String seg = raw.trim();
                 // Preserve only immutable OS profile paths (e.g. NixOS), never CWD, /tmp, or /home
                 if (seg.startsWith("/run/current-system/") || seg.startsWith("/nix/var/nix/profiles/default/")) {
@@ -360,7 +359,7 @@ public class DefaultOsProbeExecutor implements OsProbeExecutor {
                 }
             }
         }
-        return String.join(File.pathSeparator, dirs);
+        return String.join(":", dirs);
     }
 
     static String ensureLinuxSbinInPath(String existingPath) {
