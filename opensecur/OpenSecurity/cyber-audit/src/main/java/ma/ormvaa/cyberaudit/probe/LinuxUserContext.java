@@ -98,7 +98,9 @@ public final class LinuxUserContext {
         wrapped.add(session.username());
         wrapped.add("--");
         wrapped.add("env");
-        wrapped.add("HOME=" + session.homeDir().toAbsolutePath().normalize());
+        // homeDir is validated as POSIX-rooted at construction; avoid toAbsolutePath() which would prepend a
+        // drive letter on Windows hosts, and normalise separators so the env value is always a POSIX path.
+        wrapped.add("HOME=" + session.homeDir().normalize().toString().replace('\\', '/'));
         if (NUMERIC_UID.matcher(session.uid()).matches()) {
             String runtimeDir = "/run/user/" + session.uid();
             wrapped.add("XDG_RUNTIME_DIR=" + runtimeDir);
